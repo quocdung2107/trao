@@ -22,6 +22,24 @@ export function withoutPartyIfGreeting<V extends InvitationView>(view: V): V {
   return view.event.event_type === "greeting" ? { ...view, sessions: [] } : view;
 }
 
+/**
+ * Thiệp báo tin không có buổi tiệc nhưng chủ thiệp bật khối địa chỉ: đổi khối đó thành một "buổi" không có giờ,
+ * để mẫu vẽ bằng đúng thẻ địa điểm, bản đồ và nút chỉ đường của buổi tiệc. Có buổi tiệc thì không dùng.
+ */
+export function noticeSession(view: InvitationView): InvitationSession | null {
+  const n = view.content.noticePlace;
+  if (view.sessions.length > 0 || !n?.show || !(n.venue || n.address)) return null;
+  return {
+    id: "notice",
+    name: n.label || "Địa chỉ",
+    starts_at: null,
+    ends_at: null,
+    venue_name: n.venue || null,
+    address: n.address || null,
+    map_url: /^https:\/\//.test(n.mapUrl) ? n.mapUrl : null,
+  };
+}
+
 export function mediaUrl(path: string) {
   return `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/event-media/${path}`;
 }

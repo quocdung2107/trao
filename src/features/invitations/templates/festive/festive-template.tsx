@@ -1,11 +1,12 @@
 /* eslint-disable @next/next/no-img-element -- ảnh đã được nén ở client và phục vụ từ CDN của Storage */
 import { Dancing_Script, Playfair_Display } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
-import { firstStart, mediaUrl, type InvitationView } from "../../view";
+import { firstStart, mediaUrl, noticeSession, type InvitationView } from "../../view";
 import type { TemplateSlots } from "../base";
 import { Countdown } from "../countdown";
 import { Album } from "./album";
 import { Bow, Garland, Holly, Lantern, MiniGifts, Tree } from "./decor";
+import { Emblem, SEAL_GLYPH } from "./emblems";
 import { Program, SessionCard } from "./event-details";
 import { GiftBox } from "./interactive";
 import { resolveMusic } from "./music";
@@ -80,7 +81,7 @@ function CoverArt({ preset, title, kicker, greeting, h }: { preset: FestivePrese
         {heading}
         <div className={s.coverArt}>
           <div className={s.envelope}>
-            <span className={s.seal}>✦</span>
+            <span className={s.seal}>{SEAL_GLYPH[preset.motif]}</span>
           </div>
         </div>
       </>
@@ -88,23 +89,29 @@ function CoverArt({ preset, title, kicker, greeting, h }: { preset: FestivePrese
   if (preset.cover === "envelope3d")
     return (
       <>
-        <Garland ornaments={false} className={s.coverGarland} />
+        {preset.decor === "vintage" && <Garland ornaments={false} className={s.coverGarland} />}
         {heading}
         <div className={`${s.coverArt} ${s.env3d}`}>
           <span className={s.envLight} />
           <div className={s.envBack} />
           <div className={s.envCard}>
-            <span className="font-[family-name:var(--font-script)] text-2xl" style={{ color: "#8b2028" }}>
-              Merry Christmas
+            <span className="px-2 text-center font-[family-name:var(--font-script)] text-2xl leading-tight" style={{ color: preset.envelope?.ink ?? "#8b2028" }}>
+              {preset.envelopeText ?? "Merry Christmas"}
             </span>
           </div>
           <div className={s.envFront} />
           <div className={s.envFlap} />
           <span className={s.envSeal}>
-            <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
-              <path d="M12 2 L18 11 H15 L20 18 H4 L9 11 H6 Z" fill="#f4ebd8" />
-              <rect x="11" y="18" width="2" height="4" fill="#f4ebd8" />
-            </svg>
+            {preset.motif === "christmas" ? (
+              <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden>
+                <path d="M12 2 L18 11 H15 L20 18 H4 L9 11 H6 Z" fill="#f4ebd8" />
+                <rect x="11" y="18" width="2" height="4" fill="#f4ebd8" />
+              </svg>
+            ) : (
+              <span className="text-lg" aria-hidden>
+                {SEAL_GLYPH[preset.motif]}
+              </span>
+            )}
           </span>
         </div>
       </>
@@ -117,6 +124,16 @@ function CoverArt({ preset, title, kicker, greeting, h }: { preset: FestivePrese
             <path className={s.draw} d="M60 8 V132 M60 30 L34 52 M60 30 L86 52 M60 56 L26 84 M60 56 L94 84 M60 84 L20 116 M60 84 L100 116" stroke="#2e5a47" strokeWidth="3" strokeLinecap="round" fill="none" />
             <circle cx="60" cy="8" r="4" fill="#c9a25a" />
           </svg>
+        </div>
+        {heading}
+      </>
+    );
+  if (preset.cover === "emblem" && preset.motif !== "christmas")
+    return (
+      <>
+        <div className={`${s.coverArt} ${s.emblemWrap}`}>
+          <span className={s.starGlow} />
+          <Emblem motif={preset.motif} size="cover" />
         </div>
         {heading}
       </>
@@ -157,6 +174,7 @@ function Divider() {
 }
 
 function HeroOrnament({ p }: { p: FestivePreset }) {
+  if (p.motif !== "christmas") return <Emblem motif={p.motif} size="hero" />;
   if (p.cover === "envelope") return <Sprig />;
   if (p.cover === "star") return <Star className="mx-auto h-10 w-10" />;
   if (p.cover === "deco") return <Fan />;
@@ -190,6 +208,8 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
   const people = c.people.filter((x) => x.name);
   const marquee = c.marquee || p.marquee;
   const vintage = p.decor === "vintage";
+  // Thiệp báo tin (không có tiệc): khối địa chỉ tùy chọn, không giờ, không lịch.
+  const notice = noticeSession(view);
   // Chỉ vẽ lịch tháng ở buổi đầu tiên; các buổi sau cùng tháng thì lặp lại thừa.
   const style = {
     "--inv-bg": p.vars.bg,
@@ -202,6 +222,13 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
     "--fx-cover-fg": p.vars.coverFg,
     "--fx-button": p.vars.button,
     "--fx-button-fg": p.vars.buttonFg,
+    ...(p.envelope && {
+      "--fx-env-paper": p.envelope.paper,
+      "--fx-env-dark": p.envelope.dark,
+      "--fx-env-card": p.envelope.card,
+      "--fx-env-seal": p.envelope.seal,
+      "--fx-env-seal-ink": p.envelope.sealInk,
+    }),
     background: "var(--inv-bg)",
     color: "var(--inv-fg)",
   } as CSSProperties;
@@ -311,6 +338,12 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
           </Block>
         )}
 
+        {notice && (
+          <Block>
+            <SessionCard x={notice} title={title} h={h} showCalendar={false} />
+          </Block>
+        )}
+
         {c.program.some((x) => x.title) && (
           <Block className="pt-0">
             <div className="rounded-2xl px-5 py-6" style={card}>
@@ -351,7 +384,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
         {c.showGift && (
           <Block>
             <p className={`${h} mb-12 text-2xl`} style={accent}>
-              Một món quà nhỏ
+              {p.giftTitle ?? "Một món quà nhỏ"}
             </p>
             <GiftBox message={c.giftMessage || p.gift} h={`${h} ${personal}`} />
           </Block>
@@ -360,7 +393,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
         {/* Lời chào cuối */}
         <Block className={`${s.finale} pb-14 ${vintage ? "pt-20" : ""}`} style={{ background: p.vars.coverBg, color: p.vars.coverFg }}>
           {vintage && <Garland ornaments={false} className={s.finaleGarland} />}
-          <Tree className="mx-auto h-44 w-44" />
+          {p.motif === "christmas" ? <Tree className="mx-auto h-44 w-44" /> : <Emblem motif={p.motif} size="finale" className="mt-6" />}
           <Letters as="p" text={p.finale} className={`${h} mt-4 text-4xl`} step={70} />
           {c.closing && <p className={`mx-auto mt-4 max-w-xs text-lg leading-relaxed opacity-90 ${personal}`}>{c.closing}</p>}
           {vintage && (

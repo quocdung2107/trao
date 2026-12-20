@@ -3,6 +3,7 @@ import "./festive.css";
 /** Tên lớp CSS của engine (xem festive.css). */
 export const s = {
   arch: "fx-arch",
+  bob: "fx-bob",
   body: "fx-body",
   bow: "fx-bow",
   bulb: "fx-bulb",
@@ -21,6 +22,7 @@ export const s = {
   dock: "fx-dock",
   dockInner: "fx-dockInner",
   dot: "fx-dot",
+  emblemWrap: "fx-emblemWrap",
   dotOn: "fx-dotOn",
   dots: "fx-dots",
   draw: "fx-draw",
