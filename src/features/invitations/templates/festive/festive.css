@@ -162,7 +162,7 @@
   height: 10rem;
   margin: 0 auto;
   border-radius: 0.5rem;
-  background: #f4e4cc;
+  background: var(--fx-env-paper, #f4e4cc);
   box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6);
   animation: fx-wobble 4s ease-in-out 2.5s infinite;
 }
@@ -172,7 +172,7 @@
   position: absolute;
   inset: 0 0 auto 0;
   height: 5.5rem;
-  background: #ead3b1;
+  background: var(--fx-env-dark, #ead3b1);
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   border-radius: 0.5rem 0.5rem 0 0;
 }
@@ -181,8 +181,8 @@
   position: absolute;
   inset: auto 0 0 0;
   height: 100%;
-  background: linear-gradient(to top right, transparent 49.5%, #e9d6b9 50%) left / 50% 100% no-repeat,
-    linear-gradient(to top left, transparent 49.5%, #e9d6b9 50%) right / 50% 100% no-repeat;
+  background: linear-gradient(to top right, transparent 49.5%, var(--fx-env-dark, #e9d6b9) 50%) left / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent 49.5%, var(--fx-env-dark, #e9d6b9) 50%) right / 50% 100% no-repeat;
   border-radius: 0.5rem;
   opacity: 0.6;
 }
@@ -197,8 +197,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #d0533c, #8e2416 70%);
-  color: #fbe3c7;
+  background: var(--fx-env-seal, radial-gradient(circle at 35% 30%, #d0533c, #8e2416 70%));
+  color: var(--fx-env-seal-ink, #fbe3c7);
   font-size: 1.25rem;
   box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35);
   transform: translateX(-50%);
@@ -665,6 +665,10 @@
     opacity: 0.05;
   }
 }
+/* Bồng bềnh lên xuống (bóng bay, vầng trăng). */
+.fx-bob {
+  animation: fx-float 4s ease-in-out infinite;
+}
 .fx-bow {
   pointer-events: none;
   animation: fx-float 4.5s ease-in-out infinite;
@@ -796,12 +800,12 @@
   border-radius: 0.5rem;
 }
 .fx-envBack {
-  background: #6f161d;
+  background: var(--fx-env-dark, #6f161d);
   box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.7);
 }
 .fx-envFront {
   z-index: 3;
-  background: linear-gradient(160deg, #a42a33, #7a1a21);
+  background: linear-gradient(160deg, var(--fx-env-paper, #a42a33), var(--fx-env-dark, #7a1a21));
   clip-path: polygon(0 28%, 50% 62%, 100% 28%, 100% 100%, 0 100%);
 }
 .fx-envFront::after {
@@ -815,7 +819,7 @@
 .fx-envFlap {
   z-index: 4;
   height: 62%;
-  background: linear-gradient(180deg, #b0313a, #8b2028);
+  background: linear-gradient(180deg, var(--fx-env-paper, #b0313a), var(--fx-env-dark, #8b2028));
   clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: 50% 0;
   transition:
@@ -835,7 +839,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #d9b46a, #9c7a35 70%);
+  background: var(--fx-env-seal, radial-gradient(circle at 35% 30%, #d9b46a, #9c7a35 70%));
+  color: var(--fx-env-seal-ink, #f4ebd8);
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.4),
     inset 0 0 0 3px rgba(255, 255, 255, 0.15);
@@ -855,7 +860,7 @@
   justify-content: center;
   padding-top: 0.75rem;
   border-radius: 0.35rem;
-  background: #f4ebd8;
+  background: var(--fx-env-card, #f4ebd8);
   box-shadow: inset 0 0 0 1px #c5a15a;
   transition: transform 0.8s cubic-bezier(0.3, 0, 0.2, 1) 0.75s;
 }
@@ -1195,6 +1200,16 @@
   text-align: center;
   word-break: break-all;
   animation: fx-fade 0.2s ease both;
+}
+
+/* Biểu tượng chủ đề ở bìa: quầng sáng nhẹ phía sau. */
+.fx-emblemWrap {
+  position: relative;
+  width: 11rem;
+  margin: 0 auto;
+}
+.fx-emblemWrap > svg {
+  position: relative;
 }
 
 /* ---------- Giảm chuyển động: cài đặt hệ thống hoặc nút ✨ trên thiệp ---------- */

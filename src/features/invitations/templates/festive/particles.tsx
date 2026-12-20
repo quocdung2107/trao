@@ -5,7 +5,7 @@ import { reducedNow, useReducedMotion } from "./motion";
 import type { ParticleKind } from "./presets";
 import { s } from "./styles";
 
-type Kind = "snow" | "star" | "glint" | "ember";
+type Kind = "snow" | "star" | "glint" | "ember" | "petal" | "confetti";
 type P = { k: Kind; x: number; y: number; r: number; vx: number; vy: number; a: number; phase: number; rot: number; color: string };
 
 const SNOW = "#fffaf2";
@@ -21,6 +21,32 @@ const MIX: Record<Exclude<ParticleKind, "none">, [Kind, number, string][]> = {
   snowgold: [
     ["snow", 0.7, SNOW],
     ["ember", 0.35, GOLD],
+  ],
+  // Cưới: cánh hoa trắng kem và hồng phấn.
+  petals: [
+    ["petal", 0.45, "#fff7f2"],
+    ["petal", 0.35, "#f6cfd3"],
+  ],
+  // Tết: cánh mai vàng và đào hồng.
+  blossom: [
+    ["petal", 0.4, "#f6c445"],
+    ["petal", 0.3, "#f3a3b8"],
+  ],
+  // Thôi nôi: giấy màu pastel.
+  confetti: [
+    ["confetti", 0.3, "#f4a7a0"],
+    ["confetti", 0.3, "#9fd8cb"],
+    ["confetti", 0.3, "#f7d27a"],
+  ],
+  // Tân gia: lá xanh rơi chậm, thưa.
+  leaves: [
+    ["petal", 0.25, "#8cbf9c"],
+    ["petal", 0.15, "#5a9a74"],
+  ],
+  // Trung thu: đốm sáng cam vàng bay lên như đèn trời.
+  embers: [
+    ["ember", 0.5, "#f4b54a"],
+    ["ember", 0.25, "#ffd98a"],
   ],
 };
 
@@ -67,10 +93,30 @@ export function Particles({ kind }: { kind: ParticleKind }) {
         color,
         x: rand(0, w),
         y: k === "star" || initial ? rand(0, h) : k === "ember" ? rand(h + 5, h + 40) : rand(-40, -5),
-        r: k === "snow" ? 1 + depth * 2.6 : k === "star" ? rand(0.6, 1.8) : k === "ember" ? rand(0.8, 1.8) : rand(1.5, 3),
-        vx: k === "snow" ? rand(-0.1, 0.35) : k === "glint" ? rand(-0.1, 0.1) : k === "ember" ? rand(-0.08, 0.08) : 0,
-        vy: k === "snow" ? 0.3 + depth * 0.7 : k === "glint" ? rand(0.25, 0.6) : k === "ember" ? -rand(0.15, 0.4) : 0,
-        a: k === "snow" ? 0.35 + depth * 0.6 : rand(0.4, 1),
+        r:
+          k === "snow"
+            ? 1 + depth * 2.6
+            : k === "star"
+              ? rand(0.6, 1.8)
+              : k === "ember"
+                ? rand(0.8, 1.8)
+                : k === "petal"
+                  ? 3 + depth * 3.5
+                  : k === "confetti"
+                    ? rand(2.2, 3.6)
+                    : rand(1.5, 3),
+        vx: k === "snow" || k === "petal" ? rand(-0.1, 0.35) : k === "glint" || k === "confetti" ? rand(-0.12, 0.12) : k === "ember" ? rand(-0.08, 0.08) : 0,
+        vy:
+          k === "snow"
+            ? 0.3 + depth * 0.7
+            : k === "petal"
+              ? 0.25 + depth * 0.45
+              : k === "glint" || k === "confetti"
+                ? rand(0.25, 0.6)
+                : k === "ember"
+                  ? -rand(0.15, 0.4)
+                  : 0,
+        a: k === "snow" ? 0.35 + depth * 0.6 : k === "petal" ? 0.55 + depth * 0.4 : rand(0.4, 1),
         phase: rand(0, Math.PI * 2),
         rot: rand(0, Math.PI),
       };
@@ -110,8 +156,15 @@ export function Particles({ kind }: { kind: ParticleKind }) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
           ctx.fill();
+        } else if (p.k === "petal") {
+          // Cánh hoa/lá: hình bầu dục xoay chậm, co giãn chiều ngang như đang lật trong gió.
+          p.rot += 0.02 * dt;
+          ctx.globalAlpha = p.a;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y, p.r * (0.45 + 0.55 * Math.abs(Math.cos(p.rot * 1.3))), p.r * 0.55, p.rot, 0, Math.PI * 2);
+          ctx.fill();
         } else {
-          // Kim tuyến: hình chữ nhật nhỏ lật mặt (đổi chiều rộng) để lấp lánh.
+          // Kim tuyến/giấy màu: hình chữ nhật nhỏ lật mặt (đổi chiều rộng) để lấp lánh.
           p.rot += 0.04 * dt;
           ctx.globalAlpha = p.a;
           const ww = p.r * 2 * Math.abs(Math.cos(p.rot));

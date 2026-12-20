@@ -1,7 +1,7 @@
 import type { InvitationView } from "../view";
 import { BaseTemplate, type TemplateSlots, type Theme } from "./base";
 import { FestiveTemplate } from "./festive/festive-template";
-import { FESTIVE_PRESETS, isFestiveKey, type FestiveKey } from "./festive/presets";
+import { FESTIVE_PRESETS, PRESET_GROUPS, isFestiveKey, type FestiveKey, type PresetGroup } from "./festive/presets";
 
 function Leaf({ color }: { color: string }) {
   return (
@@ -65,18 +65,45 @@ const THEMES = {
 
 export type TemplateKey = keyof typeof THEMES | FestiveKey;
 
-export const TEMPLATES: { key: TemplateKey; name: string; description: string }[] = [
-  { key: "la", name: "Lá", description: "Xanh lá và kem, chữ có chân. Hợp đám cưới, tiệc gia đình." },
-  { key: "toi-gian", name: "Tối giản", description: "Trắng đen, ảnh bìa tràn màn hình. Hợp mọi loại sự kiện." },
-  { key: "vui-tuoi", name: "Vui tươi", description: "Màu cam và vàng, chữ không chân. Hợp sinh nhật, đầy tháng, thôi nôi." },
-  { key: "am-ap", name: "Ấm áp", description: "Đỏ gạch và vàng đồng, chữ có chân. Hợp đám hỏi, tân gia, mừng thọ." },
+/** Nhóm mẫu trong trình chọn: "basic" là các mẫu đơn giản không có bìa động, dùng cho mọi dịp. */
+export type TemplateGroup = PresetGroup | "basic";
+
+export const TEMPLATE_GROUPS: Record<TemplateGroup, string> = { ...PRESET_GROUPS, basic: "Cơ bản (mọi dịp)" };
+
+export const TEMPLATES: { key: TemplateKey; name: string; description: string; group: TemplateGroup }[] = [
+  { key: "la", name: "Lá", description: "Xanh lá và kem, chữ có chân. Hợp đám cưới, tiệc gia đình.", group: "basic" },
+  { key: "toi-gian", name: "Tối giản", description: "Trắng đen, ảnh bìa tràn màn hình. Hợp mọi loại sự kiện.", group: "basic" },
+  { key: "vui-tuoi", name: "Vui tươi", description: "Màu cam và vàng, chữ không chân. Hợp sinh nhật, đầy tháng, thôi nôi.", group: "basic" },
+  { key: "am-ap", name: "Ấm áp", description: "Đỏ gạch và vàng đồng, chữ có chân. Hợp đám hỏi, tân gia, mừng thọ.", group: "basic" },
   // Mẫu lễ hội: bìa "Chạm để mở thiệp", nhạc, tự lướt, album động.
   ...(Object.entries(FESTIVE_PRESETS) as [FestiveKey, (typeof FESTIVE_PRESETS)[FestiveKey]][]).map(([key, p]) => ({
     key,
     name: p.name,
     description: p.description,
+    group: p.group,
   })),
 ];
+
+/** Nhóm mẫu hợp nhất với từng loại sự kiện, để đưa lên đầu trình chọn. */
+const GROUP_FOR_EVENT: Record<string, TemplateGroup> = {
+  wedding: "wedding",
+  first_birthday: "first_birthday",
+  birthday: "first_birthday",
+  family: "housewarming",
+  christmas: "christmas",
+  corporate: "christmas",
+};
+
+/** Các mẫu xếp theo nhóm; nhóm hợp với loại sự kiện đứng đầu, nhóm "Cơ bản" đứng cuối. */
+export function groupedTemplates(eventType?: string) {
+  const first = eventType ? GROUP_FOR_EVENT[eventType] : undefined;
+  const order = (Object.keys(TEMPLATE_GROUPS) as TemplateGroup[]).sort(
+    (a, b) => Number(b === first) - Number(a === first) || Number(a === "basic") - Number(b === "basic"),
+  );
+  return order
+    .map((g) => ({ group: g, label: TEMPLATE_GROUPS[g], suggested: g === first, items: TEMPLATES.filter((t) => t.group === g) }))
+    .filter((g) => g.items.length > 0);
+}
 
 export const DEFAULT_TEMPLATE: keyof typeof THEMES = "la";
 

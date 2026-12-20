@@ -1,5 +1,7 @@
-# Tự tổng hợp bản phối cho 3 giai điệu Giáng sinh thuộc phạm vi công cộng
-# (Silent Night 1818, Jingle Bells 1857, We Wish You a Merry Christmas - dân ca Anh).
+# Tự tổng hợp bản phối cho các giai điệu thuộc phạm vi công cộng (Silent Night 1818, Jingle Bells 1857,
+# We Wish You a Merry Christmas - dân ca Anh, Canon - Pachelbel thế kỷ 17, Wiegenlied - Brahms 1868)
+# và hai giai điệu ngũ cung do TRAO tự sáng tác (xuan, trang-ram).
+# Chạy: python3 scripts/music/synth.py public/music [tên bài ...]  (không ghi tên bài = tạo lại tất cả)
 import numpy as np, subprocess, sys
 SR = 44100
 rng = np.random.default_rng(7)
@@ -36,7 +38,8 @@ def pluck_bass(f, dur, amp=0.22):
 def chime(dur, amp=0.05):  # leng keng nhẹ
     n=int(0.5*SR); t=np.arange(n)/SR; f=2600+rng.random()*900
     return amp*np.sin(2*np.pi*f*t)*env_ad(n,0.001,0.08)
-CH = {'C':['C3','E3','G3'],'F':['F3','A3','C4'],'G':['G2','B2','D3'],'G7':['G2','B2','F3'],'Am':['A2','C3','E3'],'D7':['D3','F#3','C4'],'Dm':['D3','F3','A3'],'Em':['E3','G3','B3']}
+CH = {'C':['C3','E3','G3'],'F':['F3','A3','C4'],'G':['G2','B2','D3'],'G7':['G2','B2','F3'],'Am':['A2','C3','E3'],'D7':['D3','F#3','C4'],'Dm':['D3','F3','A3'],'Em':['E3','G3','B3'],
+    'D':['D3','F#3','A3'],'A':['A2','C#3','E3'],'Bm':['B2','D3','F#3'],'F#m':['F#2','A2','C#3']}
 def mix(a,b):
     n=max(len(a),len(b)); o=np.zeros(n); o[:len(a)]+=a; o[:len(b)]+=b; return o
 def place(buf, y, at):
@@ -47,6 +50,7 @@ def reverb(x, secs=2.2, wet=0.28):
     w=np.fft.irfft(np.fft.rfft(x,N)*np.fft.rfft(ir,N),N)[:len(x)]
     return (1-wet)*x+wet*w*0.6
 def render(name, bpm, melody, chords, lead, reps, extra=None):
+    if len(sys.argv) > 2 and name not in sys.argv[2:]: return
     spb=60/bpm; total=sum(d for _,d in melody)*reps*spb+3
     buf=np.zeros(int(total*SR)+SR*3)
     t0=0.5
@@ -101,3 +105,37 @@ def ww_extra(buf,c,d,t,spb):
     for k in range(int(round(d))):
         place(buf, pluck_bass(hz(CH[c][0]) if k==0 else hz(CH[c][2])/2, spb*0.9, 0.18 if k==0 else 0.1), t+k*spb)
 render('gala', 120, ww, wwc, lambda f,d: mix(bell(f,d,0.22),organ(f,d,0.05)), 3, ww_extra)
+
+# Canon (Pachelbel): chuông + organ nhẹ, vòng hợp âm D A Bm F#m G D G A. Dùng cho mẫu cưới.
+cn=[(n,2) for n in 'F#5 E5 D5 C#5 B4 A4 B4 C#5'.split()]+[(n,1) for n in 'D5 F#5 A5 G5 F#5 D5 F#5 E5 D5 B4 D5 A5 G5 B5 A5 G5'.split()]
+cnc=[(c,2) for c in 'D A Bm F#m G D G A'.split()]*2
+def cn_extra(buf,c,d,t,spb): place(buf, pluck_bass(hz(CH[c][0]), d*spb, 0.14), t)
+render('canon', 72, cn, cnc, lambda f,d: mix(bell(f,d,0.2),organ(f,d,0.05)), 2, cn_extra)
+
+# Wiegenlied (Brahms): hộp nhạc ru, nhịp 3. Dùng cho mẫu thôi nôi.
+bl=[('E4',.5),('E4',.5),('G4',2),('E4',.5),('E4',.5),('G4',2),('E4',.5),('G4',.5),('C5',1),('B4',1),('A4',1),('A4',1),('G4',1),
+    ('D4',.5),('E4',.5),('F4',1),('D4',1),('D4',.5),('E4',.5),('F4',2),('D4',.5),('F4',.5),('B4',.5),('A4',.5),('G4',1),('B4',1),('C5',2),
+    ('C4',.5),('C4',.5),('C5',2),('A4',.5),('F4',.5),('G4',2),('E4',.5),('C4',.5),('F4',1),('G4',1),('A4',1),('G4',2),
+    ('C4',.5),('C4',.5),('C5',2),('A4',.5),('F4',.5),('G4',2),('E4',.5),('C4',.5),('F4',1),('E4',.5),('D4',.5),('C4',3)]
+bl=[(n[:-1]+str(int(n[-1])+1),d) for n,d in bl]
+blc=[(c,3) for c in 'C C C G G7 G7 G7 C C F C C C F G7 C'.split()]
+def bl_extra(buf,c,d,t,spb): place(buf, pluck_bass(hz(CH[c][0]), d*spb, 0.1), t)
+render('ru-con', 92, bl, blc, lambda f,d: bell(f,d,0.24), 2, bl_extra)
+
+# Xuân: giai điệu ngũ cung (Đô Rê Mi Son La) TRAO tự sáng tác, vui và rộn ràng. Dùng cho Tết, tân gia.
+xu=[('E5',1),('G5',1),('A5',1),('G5',.5),('E5',.5),('D5',1),('E5',1),('G5',2),('A5',1),('C6',1),('A5',.5),('G5',.5),('E5',1),('D5',1),('C5',1),('D5',2),
+    ('E5',.5),('G5',.5),('A5',1),('C6',1),('A5',1),('G5',1),('E5',1),('D5',2),('E5',1),('G5',.5),('E5',.5),('D5',1),('C5',1),('D5',1),('E5',.5),('D5',.5),('C5',2)]
+xuc=[(c,4) for c in 'C G Am G C G Am C'.split()]
+def xu_extra(buf,c,d,t,spb):
+    root=hz(CH[c][0]); fifth=hz(CH[c][2])
+    for k in range(int(d)):
+        place(buf, pluck_bass(root if k%2==0 else fifth, spb*0.9, 0.15), t+k*spb)
+        if k%2: place(buf, chime(spb, 0.035), t+k*spb+spb/2)
+render('xuan', 104, xu, xuc, lambda f,d: bell(f,d,0.22), 2, xu_extra)
+
+# Trăng rằm: giai điệu ngũ cung La thứ TRAO tự sáng tác, chậm và êm. Dùng cho Trung thu.
+tr=[('E5',1.5),('G5',.5),('A5',2),('G5',1),('E5',1),('D5',2),('C5',1),('D5',1),('E5',1),('G5',1),('A4',4),
+    ('A5',1.5),('C6',.5),('A5',1),('G5',1),('E5',1),('G5',1),('A5',2),('G5',1),('E5',.5),('D5',.5),('C5',1),('D5',1),('A4',4)]
+trc=[(c,4) for c in 'Am G C Am F Am G Am'.split()]
+def tr_extra(buf,c,d,t,spb): place(buf, pluck_bass(hz(CH[c][0]), d*spb, 0.1), t)
+render('trang-ram', 70, tr, trc, lambda f,d: mix(bell(f,d,0.22),organ(f,d,0.04)), 2, tr_extra)

@@ -10,7 +10,7 @@ import { getEventDetail } from "@/features/events/queries";
 import { createInvitation } from "@/features/invitations/actions";
 import { getEventStats } from "@/features/guests/queries";
 import { listInvitations } from "@/features/invitations/queries";
-import { TEMPLATES } from "@/features/invitations/templates/registry";
+import { groupedTemplates, TEMPLATES } from "@/features/invitations/templates/registry";
 import { EVENT_ROLES, EVENT_STATUS, EVENT_TYPES, hasParty, label } from "@/lib/labels";
 import { siteUrl } from "@/lib/site-url";
 import { getUserId } from "@/lib/supabase/server";
@@ -125,11 +125,15 @@ async function EventDetail({ params }: { params: PageProps<"/app/events/[id]">["
             </div>
             <div>
               <Label htmlFor="inv-template">Mẫu</Label>
-              <Select id="inv-template" name="templateKey" defaultValue={TEMPLATES[0].key}>
-                {TEMPLATES.map((t) => (
-                  <option key={t.key} value={t.key}>
-                    {t.name}
-                  </option>
+              <Select id="inv-template" name="templateKey" defaultValue={groupedTemplates(event.event_type)[0].items[0].key}>
+                {groupedTemplates(event.event_type).map((g) => (
+                  <optgroup key={g.group} label={g.label}>
+                    {g.items.map((t) => (
+                      <option key={t.key} value={t.key}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </optgroup>
                 ))}
               </Select>
             </div>

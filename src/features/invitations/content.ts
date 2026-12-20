@@ -18,6 +18,22 @@ export const programItemSchema = z.object({
 });
 export type ProgramItem = z.infer<typeof programItemSchema>;
 
+/**
+ * Khối địa chỉ của thiệp báo tin (không có tiệc): không có giờ, không RSVP, chỉ địa chỉ và bản đồ.
+ * Dùng khi muốn khách biết nơi gửi quà, ghé thăm (vd địa chỉ nhà mới). Mỗi trường tự về mặc định khi lỗi,
+ * để một đường link hỏng không làm mất cả nội dung thiệp.
+ */
+export const noticePlaceSchema = z.object({
+  show: z.boolean().catch(false).default(false),
+  /** Tiêu đề khối, vd "Địa chỉ nhà mới". Trống thì dùng "Địa chỉ". */
+  label: z.string().trim().max(60).catch("").default(""),
+  venue: z.string().trim().max(120).catch("").default(""),
+  address: z.string().trim().max(300).catch("").default(""),
+  /** Link Google Maps do chủ thiệp dán; chỉ nhận https. */
+  mapUrl: z.string().trim().max(500).regex(/^https:\/\/\S+$/).or(z.literal("")).catch("").default(""),
+});
+export type NoticePlace = z.infer<typeof noticePlaceSchema>;
+
 /** Nội dung thiệp dùng chung cho mọi mẫu; mẫu chỉ khác cách trình bày. */
 export const invitationContentSchema = z.object({
   heading: z.string().trim().max(80).default("Trân trọng kính mời"),
@@ -42,6 +58,8 @@ export const invitationContentSchema = z.object({
   /** Hộp quà bấm để mở; lời nhắn trống thì dùng câu mặc định của mẫu. */
   showGift: z.boolean().default(true),
   giftMessage: z.string().trim().max(300).default(""),
+  /** Chỉ dùng ở thiệp báo tin (không có tiệc). */
+  noticePlace: noticePlaceSchema.prefault({}),
 });
 
 export type InvitationContent = z.infer<typeof invitationContentSchema>;

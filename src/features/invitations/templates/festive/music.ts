@@ -3,6 +3,10 @@ export const MUSIC_TRACKS = {
   "lo-suoi": { name: "Jingle Bells · hộp nhạc ấm", src: "/music/lo-suoi.mp3" },
   "dem-thanh": { name: "Silent Night · organ", src: "/music/dem-thanh.mp3" },
   gala: { name: "We Wish You a Merry Christmas · rộn ràng", src: "/music/gala.mp3" },
+  canon: { name: "Canon · chuông và organ (cưới)", src: "/music/canon.mp3" },
+  "ru-con": { name: "Ru con Brahms · hộp nhạc (thôi nôi)", src: "/music/ru-con.mp3" },
+  xuan: { name: "Xuân · ngũ cung rộn ràng (Tết, tân gia)", src: "/music/xuan.mp3" },
+  "trang-ram": { name: "Trăng rằm · ngũ cung êm (Trung thu)", src: "/music/trang-ram.mp3" },
 } as const;
 
 export type MusicKey = keyof typeof MUSIC_TRACKS;

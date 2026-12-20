@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- ảnh đã được nén ở client và phục vụ từ CDN của Storage */
 import type { CSSProperties, ReactNode } from "react";
-import { firstStart, mapHref, mediaUrl, sessionDate, type InvitationView } from "../view";
+import { firstStart, mapHref, mediaUrl, noticeSession, sessionDate, type InvitationView } from "../view";
 import { Countdown } from "./countdown";
 
 export type Theme = {
@@ -25,6 +25,9 @@ export function BaseTemplate({ view, theme, greeting, rsvp, wishes, footer }: { 
   const heading = theme.headingFont === "serif" ? "font-serif" : "font-sans font-semibold tracking-tight";
   const style = Object.fromEntries(Object.entries(theme.vars).map(([k, val]) => [`--inv-${k}`, val])) as CSSProperties;
   const start = firstStart(sessions);
+  // Thiệp báo tin: khối địa chỉ (nếu bật) hiện ở chỗ buổi tiệc, không có giờ.
+  const notice = noticeSession(view);
+  const places = notice ? [notice] : sessions;
   const people = c.people.filter((p) => p.name);
 
   return (
@@ -91,9 +94,9 @@ export function BaseTemplate({ view, theme, greeting, rsvp, wishes, footer }: { 
       </Section>
 
       {/* Buổi tiệc */}
-      {sessions.length > 0 && (
+      {places.length > 0 && (
         <Section className="space-y-4 pt-0">
-          {sessions.map((s) => {
+          {places.map((s) => {
             const d = sessionDate(s.starts_at);
             const href = mapHref(s);
             return (

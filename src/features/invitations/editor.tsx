@@ -9,7 +9,7 @@ import { saveInvitation, setInvitationPublished } from "./actions";
 import { compressImage } from "./compress";
 import { MAX_GALLERY, contentHints, type InvitationContent, type Person } from "./content";
 import { MUSIC_NONE, MUSIC_PRESET, MUSIC_TRACKS } from "./templates/festive/music";
-import { InvitationTemplate, isFestiveTemplate, TEMPLATES } from "./templates/registry";
+import { groupedTemplates, InvitationTemplate, isFestiveTemplate } from "./templates/registry";
 import { mediaUrl, withoutPartyIfGreeting, type InvitationSession } from "./view";
 
 type Props = {
@@ -173,28 +173,43 @@ export function InvitationEditor(props: Props) {
           {/* Mẫu */}
           <fieldset>
             <legend className="mb-2 font-serif text-lg">Mẫu thiệp</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {TEMPLATES.map((t) => (
-                <label
-                  key={t.key}
-                  className={`cursor-pointer rounded-xl border p-3 ${templateKey === t.key ? "border-brand ring-2 ring-brand/20" : "border-border"} bg-surface`}
-                >
-                  <input
-                    type="radio"
-                    name="template"
-                    value={t.key}
-                    checked={templateKey === t.key}
-                    onChange={() => {
-                      setTemplateKey(t.key);
-                      touch();
-                    }}
-                    className="sr-only"
-                  />
-                  <span className="font-medium">{t.name}</span>
-                  <span className="mt-1 block text-xs text-muted">{t.description}</span>
-                </label>
-              ))}
-            </div>
+            {groupedTemplates(props.event.event_type).map((g) => (
+              <div key={g.group} className="mb-4">
+                <p className="mb-2 text-sm font-semibold text-muted">
+                  {g.label}
+                  {g.suggested && <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">Hợp với sự kiện này</span>}
+                </p>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  {g.items.map((t) => (
+                    <label
+                      key={t.key}
+                      className={`cursor-pointer rounded-xl border p-3 ${templateKey === t.key ? "border-brand ring-2 ring-brand/20" : "border-border"} bg-surface`}
+                    >
+                      <input
+                        type="radio"
+                        name="template"
+                        value={t.key}
+                        checked={templateKey === t.key}
+                        onChange={() => {
+                          setTemplateKey(t.key);
+                          touch();
+                        }}
+                        className="sr-only"
+                      />
+                      <span className="font-medium">{t.name}</span>
+                      <span className="mt-1 block text-xs text-muted">{t.description}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            ))}
+            <p className="text-xs text-muted">
+              Xem thử từng mẫu ở{" "}
+              <a href="/mau" target="_blank" rel="noopener noreferrer" className="underline">
+                trang mẫu thiệp
+              </a>
+              .
+            </p>
           </fieldset>
 
           {/* Tùy chọn riêng của mẫu lễ hội */}
@@ -404,7 +419,64 @@ export function InvitationEditor(props: Props) {
           {/* Buổi hiển thị + tên nội bộ */}
           <fieldset className="space-y-3">
             <legend className="mb-2 font-serif text-lg">{party ? "Thiệp này mời dự" : "Thông tin khác"}</legend>
-            {!party ? null : props.sessions.length === 0 ? (
+            {!party ? (
+              <div className="space-y-3">
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={content.noticePlace.show}
+                    onChange={(e) => set("noticePlace", { ...content.noticePlace, show: e.target.checked })}
+                  />
+                  Hiện địa chỉ trên thiệp (không có giờ tiệc)
+                </label>
+                {content.noticePlace.show && (
+                  <>
+                    <div>
+                      <Label htmlFor="np-label">Tiêu đề</Label>
+                      <Input
+                        id="np-label"
+                        maxLength={60}
+                        placeholder="Địa chỉ nhà mới"
+                        value={content.noticePlace.label}
+                        onChange={(e) => set("noticePlace", { ...content.noticePlace, label: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="np-venue">Tên địa điểm (không bắt buộc)</Label>
+                      <Input
+                        id="np-venue"
+                        maxLength={120}
+                        placeholder="Nhà bé Na"
+                        value={content.noticePlace.venue}
+                        onChange={(e) => set("noticePlace", { ...content.noticePlace, venue: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="np-address">Địa chỉ</Label>
+                      <Input
+                        id="np-address"
+                        maxLength={300}
+                        placeholder="12 Nguyễn Trãi, Quận 5, TP.HCM"
+                        value={content.noticePlace.address}
+                        onChange={(e) => set("noticePlace", { ...content.noticePlace, address: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="np-map">Link Google Maps (không bắt buộc)</Label>
+                      <Input
+                        id="np-map"
+                        type="url"
+                        maxLength={500}
+                        placeholder="https://maps.app.goo.gl/…"
+                        value={content.noticePlace.mapUrl}
+                        onChange={(e) => set("noticePlace", { ...content.noticePlace, mapUrl: e.target.value })}
+                      />
+                      <p className="mt-1 text-xs text-muted">Để trống thì nút Chỉ đường tự tìm theo địa chỉ.</p>
+                    </div>
+                  </>
+                )}
+              </div>
+            ) : props.sessions.length === 0 ? (
               <p className="text-sm text-muted">Sự kiện chưa có buổi tiệc nào. Thêm buổi ở trang sự kiện.</p>
             ) : (
               <div className="space-y-2">
