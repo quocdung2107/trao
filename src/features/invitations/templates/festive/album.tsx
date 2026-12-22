@@ -4,11 +4,15 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { reducedNow } from "./motion";
+import { BentoAlbum, BookAlbum, FlowAlbum, ReelAlbum, ScrapAlbum, StackAlbum, StoryAlbum } from "./album-styles";
 import type { AlbumKind } from "./presets";
 import { s } from "./styles";
 
-const FRAME: Record<AlbumKind, string> = { polaroid: s.polaroid, arch: s.arch, film: s.film, plain: s.plain };
-const RATIO: Record<AlbumKind, string> = { polaroid: "aspect-square", arch: "aspect-[3/4]", film: "aspect-[4/3]", plain: "aspect-[4/5]" };
+/** Kiểu băng ngang (4 khung ảnh); các kiểu khác ở album-styles.tsx. */
+type StripKind = "polaroid" | "arch" | "film" | "plain";
+const FRAME: Record<StripKind, string> = { polaroid: s.polaroid, arch: s.arch, film: s.film, plain: s.plain };
+const RATIO: Record<StripKind, string> = { polaroid: "aspect-square", arch: "aspect-[3/4]", film: "aspect-[4/3]", plain: "aspect-[4/5]" };
+
 
 /** Xem ảnh phóng to: vuốt/bấm để chuyển, Esc hoặc ✕ để đóng. */
 function Lightbox({ photos, start, onClose }: { photos: string[]; start: number; onClose: () => void }) {
@@ -61,11 +65,35 @@ function Lightbox({ photos, start, onClose }: { photos: string[]; start: number;
   );
 }
 
+/** Album theo kiểu của mẫu; mọi kiểu dùng chung khung xem phóng to. */
+export function Album({ kind, photos, caption = "Khoảnh khắc" }: { kind: AlbumKind; photos: string[]; caption?: string }) {
+  const [zoom, setZoom] = useState<number | null>(null);
+  if (kind === "polaroid" || kind === "arch" || kind === "film" || kind === "plain") return <Strip kind={kind} photos={photos} />;
+  const props = { photos, onZoom: setZoom };
+  return (
+    <div>
+      {kind === "stack" && <StackAlbum {...props} />}
+      {kind === "flow" && <FlowAlbum {...props} />}
+      {kind === "story" && <StoryAlbum {...props} caption={caption} />}
+      {kind === "bento" && <BentoAlbum {...props} />}
+      {kind === "scrap" && <ScrapAlbum {...props} />}
+      {kind === "reel" && <ReelAlbum {...props} />}
+      {kind === "book" && <BookAlbum {...props} />}
+      {photos.length > 1 && (
+        <p className="mt-2 mb-2 text-center text-xs" style={{ color: "var(--inv-muted)" }}>
+          {photos.length} ảnh · {kind === "stack" ? "vuốt để xem tiếp, " : kind === "story" || kind === "book" ? "chạm để chuyển ảnh, " : ""}chạm ảnh để phóng to
+        </p>
+      )}
+      {zoom !== null && <Lightbox photos={photos} start={zoom} onClose={() => setZoom(null)} />}
+    </div>
+  );
+}
+
 /**
  * Album băng ngang: vuốt tay bằng CSS scroll-snap (chạy cả khi JS chậm).
  * JS chỉ tự chuyển ảnh khi album đang trong màn hình, và dừng hẳn khi khách tự chạm vào album.
  */
-export function Album({ kind, photos }: { kind: AlbumKind; photos: string[] }) {
+function Strip({ kind, photos }: { kind: StripKind; photos: string[] }) {
   const strip = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState<number | null>(null);

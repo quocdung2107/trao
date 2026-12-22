@@ -3,7 +3,7 @@ import { invitationContentSchema } from "@/features/invitations/content";
 import { FestiveTemplate } from "@/features/invitations/templates/festive/festive-template";
 import type { FestiveKey } from "@/features/invitations/templates/festive/presets";
 import type { InvitationView } from "@/features/invitations/view";
-import { SAMPLE } from "./samples";
+import { sampleFor } from "./samples";
 
 export type DemoMode = "party" | "notice";
 
@@ -34,8 +34,7 @@ function DemoRsvp() {
  * không có tiệc (không giờ, không RSVP, đếm ngược; khối địa chỉ nếu dữ liệu mẫu có).
  */
 export function TemplateDemo({ presetKey, mode }: { presetKey: FestiveKey; mode: DemoMode }) {
-  const sample = SAMPLE[presetKey];
-  const photo = (n: number, ext = "webp") => `${sample.photo}-${n}.${ext}`;
+  const { sample, cover, gallery } = sampleFor(presetKey);
   const notice = mode === "notice";
   const content = invitationContentSchema.parse({
     ...sample.view.content,
@@ -47,7 +46,7 @@ export function TemplateDemo({ presetKey, mode }: { presetKey: FestiveKey; mode:
     ...sample.view,
     event: notice ? { ...sample.view.event, event_type: "greeting" } : sample.view.event,
     sessions: notice ? [] : sample.view.sessions,
-    content: { ...content, coverImage: photo(1, "jpg"), gallery: [photo(1), photo(2), photo(3)] },
+    content: { ...content, coverImage: cover, gallery },
   };
   const other = notice ? `/mau/${presetKey}` : `/mau/${presetKey}/bao-tin`;
   return (

@@ -44,3 +44,52 @@ export function Letters({
     </Tag>
   );
 }
+
+/**
+ * Chữ "mực chảy": từng từ được viết từ trái sang phải bằng mặt nạ quét, từ dài viết lâu hơn.
+ * Dùng cho lời nhắn nhiều dòng bằng chữ viết tay; giữ nguyên xuống dòng. Cả đoạn viết xong trong tối đa
+ * maxMs (lời nhắn dài thì viết nhanh hơn). Trình đọc màn hình đọc nguyên đoạn.
+ * Chạy khi khối chứa nó được hiện ra (CSS trong festive.css); giảm chuyển động thì hiện ngay.
+ */
+export function Ink({
+  text,
+  as: Tag = "div",
+  className = "",
+  style,
+  delay = 0,
+  maxMs = 6000,
+}: {
+  text: string;
+  as?: ElementType;
+  className?: string;
+  style?: CSSProperties;
+  delay?: number;
+  maxMs?: number;
+}) {
+  const lines = text.split("\n").map((line) => line.split(/(\s+)/).filter((w) => w !== ""));
+  const raw = (w: string) => Math.max(220, graphemes(w).length * 70);
+  const total = lines.flat().reduce((sum, w) => (/^\s+$/.test(w) ? sum : sum + raw(w) + 40), 0);
+  const k = total > maxMs ? maxMs / total : 1;
+  let at = delay;
+  return (
+    <Tag className={className} style={style} aria-label={text}>
+      {lines.map((words, li) => (
+        <p key={li} className="m-0" aria-hidden>
+          {words.length === 0
+            ? "\u00a0"
+            : words.map((w, wi) => {
+                if (/^\s+$/.test(w)) return " ";
+                const t = raw(w) * k;
+                const d = at;
+                at += (raw(w) + 40) * k;
+                return (
+                  <span key={wi} className="fx-ink" style={{ "--d": `${Math.round(d)}ms`, "--t": `${Math.round(t)}ms` } as CSSProperties}>
+                    {w}
+                  </span>
+                );
+              })}
+        </p>
+      ))}
+    </Tag>
+  );
+}

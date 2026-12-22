@@ -48,6 +48,23 @@ const MIX: Record<Exclude<ParticleKind, "none">, [Kind, number, string][]> = {
     ["ember", 0.5, "#f4b54a"],
     ["ember", 0.25, "#ffd98a"],
   ],
+  // Valentine, 8/3: cánh hồng đỏ và hồng phấn.
+  rose: [
+    ["petal", 0.4, "#d8344f"],
+    ["petal", 0.3, "#f4a6b4"],
+  ],
+  // Gala, năm mới: kim tuyến vàng và bụi vàng bay lên.
+  gold: [
+    ["glint", 0.6, GOLD],
+    ["ember", 0.3, "#f3dc9a"],
+  ],
+  // Thôi nôi, Phục sinh: cánh hoa nhiều màu pastel.
+  pastel: [
+    ["petal", 0.25, "#f7c6d0"],
+    ["petal", 0.25, "#cfe3f7"],
+    ["petal", 0.2, "#fbe7a6"],
+    ["petal", 0.2, "#d9cdf3"],
+  ],
 };
 
 /** Máy yếu: ít hạt hơn. Các API này không có ở mọi trình duyệt (Safari), nên mặc định là máy khỏe vừa. */

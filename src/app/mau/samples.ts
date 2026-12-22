@@ -1,4 +1,5 @@
-import type { FestiveKey } from "@/features/invitations/templates/festive/presets";
+import { FESTIVE_PRESETS, type FestiveKey, type LegacyKey, type PresetGroup } from "@/features/invitations/templates/festive/presets";
+import { RECIPES, type OccasionKey } from "@/features/invitations/templates/festive/recipes";
 import type { InvitationView } from "@/features/invitations/view";
 
 /** Dữ liệu mẫu cho trang xem thử. notice: nội dung thay cho chế độ báo tin (không có tiệc). */
@@ -8,7 +9,7 @@ export type Sample = {
   notice: Record<string, unknown>;
 };
 
-export const SAMPLE: Record<FestiveKey, Sample> = {
+export const SAMPLE: Record<LegacyKey, Sample> = {
   "noel-lo-suoi": {
     photo: "lo-suoi",
     notice: { heading: "Thân gửi cả nhà", subtitle: "Giáng sinh an lành", message: "Năm nay nhà mình đón Noel xa nhau một chút. Gửi cả nhà tấm thiệp nhỏ này thay lời ôm thật chặt!", closing: "Thương cả nhà nhiều!" },
@@ -349,3 +350,101 @@ export const SAMPLE: Record<FestiveKey, Sample> = {
     },
   },
 };
+
+const session = (name: string, at: string, venue: string, address: string) => [{ id: "s1", name, starts_at: at, ends_at: null, venue_name: venue, address, map_url: null }];
+
+/** Dữ liệu mẫu cho các dịp chưa có mẫu đầu tiên tương ứng. */
+const EXTRA: Record<"day-thang" | "sinh-nhat-be" | "nam-moi" | "valentine" | "phu-nu" | "phuc-sinh", Sample> = {
+  "day-thang": {
+    photo: "thoi-noi-may-sao",
+    notice: { heading: "Báo tin vui", subtitle: "Chào con yêu", message: "Bé Sóc đã tròn một tháng, khỏe mạnh và ngủ ngoan.\nCảm ơn cả nhà đã luôn hỏi han, thương yêu bé.", closing: "Thương mọi người nhiều!" },
+    view: {
+      event: { title: "Bé Sóc đầy tháng", event_type: "first_birthday" },
+      content: { heading: "Thân mời", title: "Bé Sóc đầy tháng", subtitle: "Mừng bé đầy tháng", message: "Bé Sóc đã tròn một tháng. Ba mẹ mời cả nhà đến cúng đầy tháng và chung vui cùng bé.", closing: "Hẹn gặp cả nhà nhé!" },
+      sessions: session("Cúng đầy tháng", "2027-01-09T03:00:00Z", "Nhà bé Sóc", "45 Lê Văn Sỹ, Quận 3, TP.HCM"),
+    },
+  },
+  "sinh-nhat-be": {
+    photo: "thoi-noi-bong-bay",
+    notice: { heading: "Thân gửi", subtitle: "Bé Tôm tròn 5 tuổi", message: "Hôm nay bé Tôm tròn 5 tuổi rồi! Cảm ơn mọi người đã thương bé suốt năm qua.", closing: "Bé Tôm gửi cả nhà cái ôm thật chặt!" },
+    view: {
+      event: { title: "Sinh nhật bé Tôm", event_type: "birthday" },
+      content: { heading: "Thân mời", title: "Sinh nhật bé Tôm", subtitle: "Bé Tôm tròn 5 tuổi", message: "Mời bạn đến dự tiệc sinh nhật bé Tôm: có bánh kem, bóng bay, ảo thuật và thật nhiều trò chơi!", closing: "Nhớ mang theo nụ cười nhé!" },
+      sessions: session("Tiệc sinh nhật", "2027-01-16T08:00:00Z", "Nhà hàng Kid Garden", "12 Phan Xích Long, Phú Nhuận, TP.HCM"),
+    },
+  },
+  "nam-moi": {
+    photo: "gala",
+    notice: { heading: "Thân gửi", subtitle: "Happy New Year 2027", message: "Chúc bạn một năm mới rực rỡ, nhiều sức khỏe và thật nhiều niềm vui.", closing: "Cheers to 2027!" },
+    view: {
+      event: { title: "Countdown 2027", event_type: "other" },
+      content: { heading: "Thân mời", title: "Countdown 2027", subtitle: "Đón năm mới cùng nhau", message: "Cùng nhau đếm ngược sang năm 2027: âm nhạc, đồ nướng và pháo hoa trên sân thượng.", closing: "Hẹn gặp bạn lúc 23:00!" },
+      sessions: session("Tiệc đón năm mới", "2026-12-31T15:00:00Z", "Sân thượng nhà Huy", "88 Nguyễn Hữu Cảnh, Bình Thạnh, TP.HCM"),
+    },
+  },
+  valentine: {
+    photo: "cuoi-hoa-trang",
+    notice: { heading: "Gửi em", subtitle: "Happy Valentine's Day", message: "Cảm ơn em đã đến bên anh.\nMỗi ngày có em đều là một ngày đẹp.", closing: "Yêu em nhiều." },
+    view: {
+      event: { title: "Gửi em yêu", event_type: "other" },
+      content: { heading: "Gửi em", title: "Gửi em yêu", subtitle: "Happy Valentine's Day", message: "Tối 14/2 mình đi ăn tối ở chỗ quen nhé. Anh có một bất ngờ nhỏ cho em.", closing: "Yêu em nhiều." },
+      sessions: session("Bữa tối Valentine", "2027-02-14T12:00:00Z", "Nhà hàng Hoa Sen", "Quận 1, TP.HCM"),
+    },
+  },
+  "phu-nu": {
+    photo: "cuoi-hoa-trang",
+    notice: { heading: "Gửi các chị em", subtitle: "Chúc mừng ngày 8/3", message: "Chúc các chị em luôn xinh đẹp, khỏe mạnh và rạng rỡ mỗi ngày.", closing: "Từ các anh phòng Kinh doanh." },
+    view: {
+      event: { title: "Mừng ngày 8/3", event_type: "corporate" },
+      content: { heading: "Trân trọng kính mời", title: "Mừng ngày 8/3", subtitle: "Ngày Quốc tế Phụ nữ", message: "Mời các chị em đến buổi tiệc trà nhỏ: hoa, bánh ngọt và những lời chúc từ cả phòng.", closing: "Cảm ơn các chị em đã luôn đồng hành!" },
+      sessions: session("Tiệc trà 8/3", "2027-03-08T08:00:00Z", "Phòng họp lớn", "Tầng 5, Tòa nhà Sông Hồng, TP.HCM"),
+    },
+  },
+  "phuc-sinh": {
+    photo: "dem-thanh",
+    notice: { heading: "Thân gửi", subtitle: "Mừng Chúa Phục Sinh", message: "Nguyện chúc anh chị em một mùa Phục sinh tràn đầy bình an và hy vọng.", closing: "Alleluia!" },
+    view: {
+      event: { title: "Mừng Chúa Phục Sinh", event_type: "other" },
+      content: { heading: "Trân trọng kính mời", title: "Mừng Chúa Phục Sinh", subtitle: "Đại lễ Phục sinh 2027", message: "Giáo xứ kính mời cộng đoàn đến tham dự Thánh lễ Vọng Phục sinh và buổi chung vui sau Thánh lễ.", closing: "Chúa đã sống lại thật. Alleluia!" },
+      sessions: session("Thánh lễ Vọng Phục sinh", "2027-03-27T12:00:00Z", "Nhà thờ Giáo xứ", "Đường số 3, Thủ Đức, TP.HCM"),
+    },
+  },
+};
+
+/** Dữ liệu mẫu theo dịp, dùng cho các mẫu ghép. */
+const OCCASION_SAMPLE: Record<OccasionKey, Sample> = {
+  cuoi: SAMPLE["cuoi-hoa-trang"],
+  "vu-quy": SAMPLE["cuoi-song-hy"],
+  "thoi-noi": SAMPLE["thoi-noi-bong-bay"],
+  "thoi-noi-trang": SAMPLE["thoi-noi-may-sao"],
+  "tan-gia": SAMPLE["tan-gia-nha-moi"],
+  "tan-gia-xanh": SAMPLE["tan-gia-cay-xanh"],
+  noel: SAMPLE["noel-lo-suoi"],
+  "noel-giao-xu": SAMPLE["noel-dem-thanh"],
+  "noel-cong-ty": SAMPLE["noel-gala"],
+  tet: SAMPLE["tet-mai-dao"],
+  "trung-thu": SAMPLE["trung-thu-trang-ram"],
+  "trung-thu-trang": SAMPLE["trung-thu-trang-ram"],
+  ...EXTRA,
+};
+
+/** Ảnh minh họa (public/thiep-mau/<tên>-1..3.webp) dùng cho album mẫu của từng chủ đề. */
+const PHOTO_POOL: Record<PresetGroup, string[]> = {
+  wedding: ["cuoi-hoa-trang", "cuoi-song-hy", "cuoi-thanh-lich"],
+  first_birthday: ["thoi-noi-bong-bay", "thoi-noi-may-sao"],
+  housewarming: ["tan-gia-nha-moi", "tan-gia-cay-xanh"],
+  christmas: ["lo-suoi", "dem-thanh", "gala", "vintage", "bac-au"],
+  festival: ["tet-mai-dao", "trung-thu-trang-ram", "gala"],
+};
+
+const RECIPE_OCCASION = new Map<string, OccasionKey>(RECIPES.map((r) => [r.key, r.occasion]));
+
+/** Dữ liệu mẫu, ảnh bìa và 6 ảnh album của một mẫu. */
+export function sampleFor(key: FestiveKey) {
+  const occ = RECIPE_OCCASION.get(key);
+  const sample = occ ? OCCASION_SAMPLE[occ] : SAMPLE[key as LegacyKey];
+  const pool = PHOTO_POOL[FESTIVE_PRESETS[key].group].filter((x) => x !== sample.photo);
+  const gallery = [1, 2, 3].map((n) => `${sample.photo}-${n}.webp`);
+  for (let i = 0; gallery.length < 6 && i < pool.length * 3; i++) gallery.push(`${pool[i % pool.length]}-${(Math.floor(i / pool.length) % 3) + 1}.webp`);
+  return { sample, cover: `${sample.photo}-1.jpg`, thumb: `${sample.photo}-1.webp`, gallery };
+}

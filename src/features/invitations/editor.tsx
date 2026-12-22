@@ -11,6 +11,7 @@ import { MAX_GALLERY, contentHints, type InvitationContent, type Person } from "
 import { MUSIC_NONE, MUSIC_PRESET, MUSIC_TRACKS } from "./templates/festive/music";
 import { groupedTemplates, InvitationTemplate, isFestiveTemplate } from "./templates/registry";
 import { mediaUrl, withoutPartyIfGreeting, type InvitationSession } from "./view";
+import { StyleCustomizer } from "./style-customizer";
 
 type Props = {
   invitationId: string;
@@ -173,12 +174,13 @@ export function InvitationEditor(props: Props) {
           {/* Mẫu */}
           <fieldset>
             <legend className="mb-2 font-serif text-lg">Mẫu thiệp</legend>
-            {groupedTemplates(props.event.event_type).map((g) => (
-              <div key={g.group} className="mb-4">
-                <p className="mb-2 text-sm font-semibold text-muted">
-                  {g.label}
+            {groupedTemplates(props.event.event_type).map((g, gi) => (
+              // Hơn 120 mẫu: nhóm hợp với sự kiện (hoặc nhóm đang chọn) mở sẵn, các nhóm khác gập lại.
+              <details key={g.group} className="mb-4" open={gi === 0 || g.items.some((t) => t.key === templateKey)}>
+                <summary className="mb-2 cursor-pointer text-sm font-semibold text-muted">
+                  {g.label} ({g.items.length} mẫu)
                   {g.suggested && <span className="ml-2 rounded-full bg-brand/10 px-2 py-0.5 text-xs text-brand">Hợp với sự kiện này</span>}
-                </p>
+                </summary>
                 <div className="grid gap-2 sm:grid-cols-2">
                   {g.items.map((t) => (
                     <label
@@ -196,12 +198,21 @@ export function InvitationEditor(props: Props) {
                         }}
                         className="sr-only"
                       />
-                      <span className="font-medium">{t.name}</span>
+                      <span className="flex items-center gap-2 font-medium">
+                        {t.swatch && (
+                          <span
+                            aria-hidden
+                            className="inline-block h-4 w-4 flex-none rounded-full border border-border"
+                            style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 0 50%, ${t.swatch[1]} 50% 100%)` }}
+                          />
+                        )}
+                        {t.name}
+                      </span>
                       <span className="mt-1 block text-xs text-muted">{t.description}</span>
                     </label>
                   ))}
                 </div>
-              </div>
+              </details>
             ))}
             <p className="text-xs text-muted">
               Xem thử từng mẫu ở{" "}
@@ -211,6 +222,8 @@ export function InvitationEditor(props: Props) {
               .
             </p>
           </fieldset>
+
+          {isFestiveTemplate(templateKey) && <StyleCustomizer templateKey={templateKey} value={content.style} onChange={(v) => set("style", v)} />}
 
           {/* Tùy chọn riêng của mẫu lễ hội */}
           {isFestiveTemplate(templateKey) && (

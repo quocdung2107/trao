@@ -70,7 +70,7 @@ export type TemplateGroup = PresetGroup | "basic";
 
 export const TEMPLATE_GROUPS: Record<TemplateGroup, string> = { ...PRESET_GROUPS, basic: "Cơ bản (mọi dịp)" };
 
-export const TEMPLATES: { key: TemplateKey; name: string; description: string; group: TemplateGroup }[] = [
+export const TEMPLATES: { key: TemplateKey; name: string; description: string; group: TemplateGroup; swatch?: [string, string] }[] = [
   { key: "la", name: "Lá", description: "Xanh lá và kem, chữ có chân. Hợp đám cưới, tiệc gia đình.", group: "basic" },
   { key: "toi-gian", name: "Tối giản", description: "Trắng đen, ảnh bìa tràn màn hình. Hợp mọi loại sự kiện.", group: "basic" },
   { key: "vui-tuoi", name: "Vui tươi", description: "Màu cam và vàng, chữ không chân. Hợp sinh nhật, đầy tháng, thôi nôi.", group: "basic" },
@@ -81,6 +81,7 @@ export const TEMPLATES: { key: TemplateKey; name: string; description: string; g
     name: p.name,
     description: p.description,
     group: p.group,
+    swatch: [p.vars.bg, p.vars.accent] as [string, string],
   })),
 ];
 

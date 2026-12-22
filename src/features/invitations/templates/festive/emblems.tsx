@@ -179,6 +179,87 @@ function Lantern({ className }: { className: string }) {
   );
 }
 
+/** Pháo hoa nở thành tia, vài đốm sáng. */
+function Firework({ className }: { className: string }) {
+  const bursts: [number, number, number, string][] = [
+    [60, 48, 30, "#f6c95b"],
+    [30, 30, 16, "#f49ac1"],
+    [92, 30, 18, "#8fd3f4"],
+  ];
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      {bursts.map(([x, y, r, c], b) => (
+        <g key={b} className={s.treeStar} style={{ animationDelay: `${b * 0.5}s`, transformOrigin: `${x}px ${y}px` }}>
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (Math.PI / 6) * i;
+            return (
+              <line
+                key={i}
+                x1={x + Math.cos(a) * r * 0.35}
+                y1={y + Math.sin(a) * r * 0.35}
+                x2={x + Math.cos(a) * r}
+                y2={y + Math.sin(a) * r}
+                stroke={c}
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+            );
+          })}
+          <circle cx={x} cy={y} r={r * 0.14} fill="#fff6dc" />
+        </g>
+      ))}
+      <path d="M60 116 Q58 96 60 80" stroke="#f6c95b" strokeWidth="1.5" fill="none" strokeDasharray="2 4" />
+    </svg>
+  );
+}
+
+/** Hai trái tim lồng nhau. */
+function Heart({ className, animate }: { className: string; animate: boolean }) {
+  const heart = (x: number, y: number, k: number) =>
+    `M${x} ${y + 10 * k} C${x - 24 * k} ${y - 8 * k} ${x - 12 * k} ${y - 28 * k} ${x} ${y - 14 * k} C${x + 12 * k} ${y - 28 * k} ${x + 24 * k} ${y - 8 * k} ${x} ${y + 10 * k} Z`;
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      <path d={heart(48, 64, 1.5)} fill="#e23a5a" />
+      <path className={animate ? s.draw : ""} d={heart(74, 70, 1.15)} fill="none" stroke="#f6c1cb" strokeWidth="3" />
+      <g className={s.treeStar}>
+        <path d="M96 24 L98 30 L104 32 L98 34 L96 40 L94 34 L88 32 L94 30 Z" fill="#ffd9e0" />
+      </g>
+    </svg>
+  );
+}
+
+/** Đóa hồng có lá. */
+function Rose({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      <path d="M60 64 C58 84 60 98 62 114" stroke="#4f7a4a" strokeWidth="3" fill="none" strokeLinecap="round" />
+      <path d="M60 90 C44 86 38 78 36 70 C48 70 56 78 60 90 Z" fill="#5f8f58" />
+      <path d="M61 98 C74 92 82 84 84 76 C72 76 64 84 61 98 Z" fill="#6c9c63" />
+      <circle cx="60" cy="44" r="24" fill="#c22a48" />
+      <path d="M44 42 C46 30 56 24 64 28 C74 32 76 44 68 50 C60 56 50 52 52 44 C54 38 62 38 62 44" stroke="#f08ba0" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+      <path d="M38 50 C42 64 54 70 66 68 C76 66 82 58 84 50" stroke="#8f1630" strokeWidth="2" fill="none" />
+    </svg>
+  );
+}
+
+/** Chim bồ câu ngậm cành ô liu (Phục sinh). */
+function Dove({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 120 120" className={className} aria-hidden>
+      <circle cx="60" cy="58" r="44" fill="#fff3c4" opacity="0.5" className={s.flicker} />
+      <g className={s.bob}>
+        <path d="M24 62 C40 56 54 58 64 64 C74 54 88 46 104 46 C96 56 88 64 76 70 C70 80 56 86 40 82 C46 76 50 72 52 70 C42 70 32 68 24 62 Z" fill="#ffffff" stroke="#c9c2dd" strokeWidth="1.5" />
+        <path d="M64 64 C66 50 74 38 86 30 C84 44 78 56 70 64 Z" fill="#f4f1fb" stroke="#c9c2dd" strokeWidth="1.2" />
+        <circle cx="34" cy="62" r="1.8" fill="#5a4f73" />
+        <path d="M24 62 L16 64 L24 66 Z" fill="#e7b24d" />
+        <path d="M18 66 C12 74 14 82 22 86" stroke="#5f8f58" strokeWidth="2" fill="none" />
+        <ellipse cx="14" cy="76" rx="4" ry="2" fill="#6c9c63" transform="rotate(-50 14 76)" />
+        <ellipse cx="18" cy="84" rx="4" ry="2" fill="#6c9c63" transform="rotate(-20 18 84)" />
+      </g>
+    </svg>
+  );
+}
+
 export function Emblem({ motif, size, className = "" }: { motif: Exclude<Motif, "christmas">; size: Size; className?: string }) {
   const cls = `${SIZE[size]} ${className}`;
   // Nét vẽ dần chỉ ở bìa và lời chào cuối; ở đầu thiệp hiện sẵn để khỏi rối mắt.
@@ -200,6 +281,14 @@ export function Emblem({ motif, size, className = "" }: { motif: Exclude<Motif, 
       return <Blossom className={cls} />;
     case "lantern":
       return <Lantern className={cls} />;
+    case "firework":
+      return <Firework className={cls} />;
+    case "heart":
+      return <Heart className={cls} animate={animate} />;
+    case "rose":
+      return <Rose className={cls} />;
+    case "dove":
+      return <Dove className={cls} />;
   }
 }
 
@@ -214,4 +303,8 @@ export const SEAL_GLYPH: Record<Motif, string> = {
   leaf: "❦",
   blossom: "福",
   lantern: "✦",
+  firework: "✺",
+  heart: "♥",
+  rose: "✿",
+  dove: "✝",
 };
