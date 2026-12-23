@@ -1,26 +1,25 @@
 /* eslint-disable @next/next/no-img-element -- ảnh đã được nén ở client và phục vụ từ CDN của Storage */
-import { Dancing_Script, Playfair_Display } from "next/font/google";
 import type { CSSProperties, ReactNode } from "react";
 import { firstStart, mediaUrl, noticeSession, type InvitationView } from "../../view";
 import type { TemplateSlots } from "../base";
 import { Countdown } from "../countdown";
 import { Album } from "./album";
+import { resolvePreset } from "./customize";
 import { Bow, Garland, Holly, Lantern, MiniGifts, Tree } from "./decor";
 import { Emblem, SEAL_GLYPH } from "./emblems";
+import { LEGACY_FONTS, typeStyle } from "./fonts";
 import { Program, SessionCard } from "./event-details";
 import { GiftBox } from "./interactive";
 import { resolveMusic } from "./music";
 import { Particles } from "./particles";
-import { FESTIVE_PRESETS, type FestiveKey, type FestivePreset } from "./presets";
+import type { FestiveKey, FestivePreset } from "./presets";
+import { Signature } from "./signature";
 import { FestiveStage } from "./stage";
 import { s } from "./styles";
-import { Letters } from "./typography";
-
-const display = Playfair_Display({ subsets: ["latin", "vietnamese"], variable: "--font-display", display: "swap" });
-// Chữ viết tay cho lời nhắn cá nhân (mẫu Vintage). Có bộ chữ tiếng Việt.
-const script = Dancing_Script({ subsets: ["latin", "vietnamese"], variable: "--font-script", display: "swap" });
+import { Ink, Letters } from "./typography";
 
 function headingClass(p: FestivePreset) {
+  if (p.type) return "fx-headingTyped";
   if (p.headingFont === "display") return "font-[family-name:var(--font-display)]";
   if (p.headingFont === "serif") return "font-serif";
   return "font-sans font-semibold tracking-tight";
@@ -62,11 +61,20 @@ function Sprig() {
   );
 }
 
+/** Tiêu đề lớn: "ký tên" bằng chữ viết tay (hiệu ứng sign, tên ngắn) hoặc hiện từng ký tự. */
+function Title({ p, text, as, h, className, delay = 0 }: { p: FestivePreset; text: string; as: "h1" | "h2" | "p"; h: string; className: string; delay?: number }) {
+  // Tên quá dài ký tên sẽ bị thu nhỏ khó đọc: dùng chữ viết tay hiện từng ký tự thay vào.
+  if (p.text === "sign" && Array.from(text).length <= 30)
+    return <Signature as={as} text={text} className={`${className} fx-signTitle`} delay={delay} />;
+  if (p.text === "sign") return <Letters as={as} text={text} className={`${className} fx-script`} delay={delay} />;
+  return <Letters as={as} text={text} className={`${h} ${className}`} delay={delay} />;
+}
+
 function CoverArt({ preset, title, kicker, greeting, h }: { preset: FestivePreset; title: string; kicker: string; greeting?: string | null; h: string }) {
   const heading = (
     <div className={s.coverArt}>
       <p className={`${s.pulseText} text-xs uppercase tracking-[0.35em] opacity-80`}>{kicker}</p>
-      <Letters as="h1" text={title} className={`${h} mt-3 text-4xl leading-tight`} delay={300} />
+      <Title p={preset} as="h1" text={title} h={h} className="mt-3 text-4xl leading-tight" delay={300} />
       {greeting && (
         <p className="mt-4 text-sm">
           <span className="opacity-70">Kính gửi </span>
@@ -199,10 +207,13 @@ export type FestiveProps = {
  * kể cả thiệp chỉ để chúc.
  */
 export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia = mediaUrl, greeting, rsvp, wishes, footer }: FestiveProps) {
-  const p: FestivePreset = FESTIVE_PRESETS[presetKey];
   const { content: c, sessions } = view;
+  const p: FestivePreset = resolvePreset(presetKey, c.style);
   const h = headingClass(p);
-  const personal = p.script ? "font-[family-name:var(--font-script)] text-[1.35em] leading-snug" : "";
+  const typed = p.type ? typeStyle(p.type) : null;
+  const personal = typed ? "fx-script" : p.script ? "font-[family-name:var(--font-script)] text-[1.35em] leading-snug" : "";
+  // Lời nhắn viết tay "mực chảy" khi mẫu có chữ viết tay và hiệu ứng ink/sign.
+  const ink = Boolean(personal) && (p.text === "ink" || p.text === "sign");
   const title = c.title || view.event.title;
   const start = firstStart(sessions);
   const people = c.people.filter((x) => x.name);
@@ -212,6 +223,9 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
   const notice = noticeSession(view);
   // Chỉ vẽ lịch tháng ở buổi đầu tiên; các buổi sau cùng tháng thì lặp lại thừa.
   const style = {
+    "--font-display": LEGACY_FONTS.display,
+    "--font-script": LEGACY_FONTS.script,
+    ...typed?.vars,
     "--inv-bg": p.vars.bg,
     "--inv-fg": p.vars.fg,
     "--inv-muted": p.vars.muted,
@@ -237,7 +251,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
   const card = { background: "var(--inv-card)", border: "1px solid var(--inv-line)" };
 
   return (
-    <article style={style} className={`${display.variable} ${script.variable} relative mx-auto min-h-full w-full max-w-[480px] overflow-x-clip`}>
+    <article style={style} className={`${LEGACY_FONTS.className} ${typed?.className ?? ""} relative mx-auto min-h-full w-full max-w-[480px] overflow-x-clip`}>
       {/* Trang thật: nền trang cùng màu thiệp (màn hình rộng, vùng kéo quá đà trên điện thoại). */}
       {frame === "page" && <style>{`body{background:${p.vars.bg}}`}</style>}
       <FestiveStage
@@ -260,7 +274,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
           )}
           <HeroOrnament p={p} />
           <p className="mt-4 text-xs uppercase tracking-[0.35em] opacity-80">{c.subtitle || p.coverKicker}</p>
-          <Letters as="h2" text={title} className={`${h} mt-3 text-4xl leading-tight`} delay={200} />
+          <Title p={p} as="h2" text={title} h={h} className="mt-3 text-4xl leading-tight" delay={200} />
           {c.coverImage && (
             <div
               className={`${s.heroPhoto} mt-8 overflow-hidden ${p.album === "arch" ? s.arch : "rounded-2xl"}`}
@@ -303,7 +317,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
                       {x.label}
                     </p>
                   )}
-                  <p className={`${h} mt-1 text-2xl`} style={accent}>
+                  <p className={`${p.text === "sign" && personal ? personal : h} mt-1 text-2xl`} style={accent}>
                     {x.name}
                   </p>
                   {x.detail && (
@@ -315,15 +329,18 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
               ))}
             </div>
           )}
-          {c.message && (
-            <div className={`mx-auto mt-6 max-w-sm leading-relaxed ${personal}`}>
-              {c.message.split("\n").map((line, i) => (
-                <p key={i} className={s.line} style={{ transitionDelay: `${200 + i * 180}ms` }}>
-                  {line || "\u00a0"}
-                </p>
-              ))}
-            </div>
-          )}
+          {c.message &&
+            (ink ? (
+              <Ink text={c.message} className={`mx-auto mt-6 max-w-sm leading-relaxed ${personal}`} delay={400} />
+            ) : (
+              <div className={`mx-auto mt-6 max-w-sm leading-relaxed ${personal}`}>
+                {c.message.split("\n").map((line, i) => (
+                  <p key={i} className={s.line} style={{ transitionDelay: `${200 + i * 180}ms` }}>
+                    {line || "\u00a0"}
+                  </p>
+                ))}
+              </div>
+            ))}
         </Block>
 
         {/* Thông tin buổi: giờ, lịch tháng, địa điểm, bản đồ, chỉ đường, thêm vào lịch */}
@@ -368,7 +385,7 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
             <p className={`${h} mb-2 text-center text-2xl`} style={accent}>
               Khoảnh khắc
             </p>
-            <Album kind={p.album} photos={c.gallery.map(resolveMedia)} />
+            <Album key={`${p.album}:${c.gallery.join("|")}`} kind={p.album} photos={c.gallery.map(resolveMedia)} caption={title} />
           </section>
         )}
 
@@ -394,8 +411,17 @@ export function FestiveTemplate({ presetKey, view, frame = "page", resolveMedia 
         <Block className={`${s.finale} pb-14 ${vintage ? "pt-20" : ""}`} style={{ background: p.vars.coverBg, color: p.vars.coverFg }}>
           {vintage && <Garland ornaments={false} className={s.finaleGarland} />}
           {p.motif === "christmas" ? <Tree className="mx-auto h-44 w-44" /> : <Emblem motif={p.motif} size="finale" className="mt-6" />}
-          <Letters as="p" text={p.finale} className={`${h} mt-4 text-4xl`} step={70} />
-          {c.closing && <p className={`mx-auto mt-4 max-w-xs text-lg leading-relaxed opacity-90 ${personal}`}>{c.closing}</p>}
+          {p.text === "sign" ? (
+            <Title p={p} as="p" text={p.finale} h={h} className="mt-4 text-5xl" />
+          ) : (
+            <Letters as="p" text={p.finale} className={`${h} mt-4 text-4xl`} step={70} />
+          )}
+          {c.closing &&
+            (ink ? (
+              <Ink text={c.closing} className={`mx-auto mt-4 max-w-xs text-lg leading-relaxed opacity-90 ${personal}`} delay={2200} />
+            ) : (
+              <p className={`mx-auto mt-4 max-w-xs text-lg leading-relaxed opacity-90 ${personal}`}>{c.closing}</p>
+            ))}
           {vintage && (
             <div className="mt-6 flex items-end justify-between">
               <MiniGifts />

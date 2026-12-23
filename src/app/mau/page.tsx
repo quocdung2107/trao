@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FESTIVE_PRESETS, PRESET_GROUPS, type FestiveKey, type PresetGroup } from "@/features/invitations/templates/festive/presets";
-import { SAMPLE } from "./samples";
+import { sampleFor } from "./samples";
 
 export const metadata: Metadata = {
   title: "Mẫu thiệp",
@@ -27,7 +27,7 @@ export default function TemplatesIndex() {
                 <article key={key} className="overflow-hidden rounded-2xl border border-border bg-surface">
                   <Link href={`/mau/${key}`} className="block">
                     <div className="relative aspect-[4/3]" style={{ background: p.vars.coverBg }}>
-                      <img src={`/thiep-mau/${SAMPLE[key].photo}-1.webp`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90" />
+                      <img src={`/thiep-mau/${sampleFor(key).thumb}`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover opacity-90" />
                       <span
                         className="absolute bottom-3 left-3 rounded-full px-3 py-1 text-xs font-semibold"
                         style={{ background: p.vars.bg, color: p.vars.accent }}

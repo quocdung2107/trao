@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { getPublishedInvitation } from "@/features/invitations/public";
-import { FESTIVE_PRESETS, isFestiveKey } from "@/features/invitations/templates/festive/presets";
+import { resolvePreset } from "@/features/invitations/templates/festive/customize";
+import { isFestiveKey } from "@/features/invitations/templates/festive/presets";
 import { firstStart, mediaUrl, sessionDate } from "@/features/invitations/view";
 
 export const alt = "Thiệp mời";
@@ -38,8 +39,9 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const cover =
     inv?.content.coverImage && /\.(jpe?g|png)$/i.test(inv.content.coverImage) ? await loadCover(inv.content.coverImage) : null;
 
-  // Mẫu lễ hội: ảnh xem trước theo màu của preset (đây là thứ khách thấy đầu tiên khi dán link vào Zalo).
-  const fv = inv && isFestiveKey(inv.template_key) ? FESTIVE_PRESETS[inv.template_key].vars : null;
+  // Mẫu lễ hội: ảnh xem trước theo màu của preset, kể cả bảng màu chủ thiệp tự chọn
+  // (đây là thứ khách thấy đầu tiên khi dán link vào Zalo).
+  const fv = inv && isFestiveKey(inv.template_key) ? resolvePreset(inv.template_key, inv.content.style).vars : null;
   const c = fv
     ? { bg: fv.bg, fg: fv.fg, muted: fv.muted, title: fv.accent, line: fv.accent }
     : { bg: "#f6f1e6", fg: "#24312a", muted: "#6b756d", title: "#2f5e3e", line: "#c9a96e" };

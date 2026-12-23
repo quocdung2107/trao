@@ -1274,3 +1274,492 @@
 .fx-calm .fx-marqueeTrack span[aria-hidden] {
   display: none;
 }
+
+/* ---------- Album: các kiểu trình diễn mới (album-styles.tsx) ---------- */
+.fx-zoomBtn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 60;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 1.1rem;
+  backdrop-filter: blur(4px);
+}
+.fx-zoomBtn:focus-visible,
+.fx-stackNext:focus-visible,
+.fx-flowItem:focus-visible,
+.fx-bentoCell:focus-visible,
+.fx-scrapPhoto:focus-visible,
+.fx-reelFrame:focus-visible,
+.fx-stackCard:focus-visible {
+  outline: 3px solid var(--inv-accent);
+  outline-offset: 3px;
+}
+
+/* Xếp chồng */
+.fx-stack {
+  position: relative;
+  height: 25rem;
+  margin: 0.5rem 1rem;
+  display: grid;
+  place-items: center;
+  border-radius: 1.25rem;
+  background: radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--inv-accent) 28%, var(--inv-card)), var(--inv-card));
+}
+.fx-stackCard {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 3 / 4;
+  border-radius: 0.9rem;
+  overflow: hidden;
+  border: 6px solid #fff;
+  box-shadow: 0 16px 30px -10px rgba(0, 0, 0, 0.5);
+  touch-action: pan-y;
+  cursor: grab;
+  transition:
+    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.45s;
+}
+.fx-stackNext {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  z-index: 60;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: -1.375rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--inv-accent);
+  color: var(--inv-bg);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+/* Vòng xoay 3D */
+.fx-flow {
+  perspective: 900px;
+  padding-block: 1rem 3rem;
+}
+.fx-flowTrack {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 1rem 21%;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  transform-style: preserve-3d;
+}
+.fx-flowTrack::-webkit-scrollbar {
+  display: none;
+}
+.fx-flowItem {
+  flex: 0 0 58%;
+  aspect-ratio: 3 / 4;
+  scroll-snap-align: center;
+  padding: 0;
+  border: 0;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  background: none;
+  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.55);
+  -webkit-box-reflect: below 6px linear-gradient(transparent 70%, rgba(255, 255, 255, 0.22));
+  will-change: transform;
+}
+
+/* Story */
+.fx-story {
+  position: relative;
+  margin: 0.5rem 1rem;
+  aspect-ratio: 9 / 14;
+  max-height: 36rem;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: #000;
+  user-select: none;
+  touch-action: pan-y;
+}
+.fx-storyPage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+.fx-storyOn {
+  opacity: 1;
+}
+.fx-storyOn .fx-photo {
+  animation: fx-storyZoom 4.4s ease-out both;
+}
+@keyframes fx-storyZoom {
+  from {
+    transform: scale(1.18) translate(3%, 2%);
+  }
+  to {
+    transform: none;
+  }
+}
+.fx-storyBars {
+  position: absolute;
+  top: 0.7rem;
+  left: 0.7rem;
+  right: 0.7rem;
+  z-index: 3;
+  display: flex;
+  gap: 4px;
+}
+.fx-storyBars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.35);
+}
+.fx-storyBars b {
+  display: block;
+  height: 100%;
+  background: #fff;
+  animation: fx-storyBar 4.2s linear both;
+}
+.fx-storyBars .fx-storyDone {
+  background: #fff;
+}
+.fx-storyHold .fx-storyBars b,
+.fx-storyHold .fx-storyOn .fx-photo {
+  animation-play-state: paused;
+}
+@keyframes fx-storyBar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.fx-storyCap {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  margin: 0;
+  padding: 4rem 1.25rem 1.25rem;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+  color: #fff;
+  font-family: var(--font-script);
+  font-size: calc(2rem * var(--fx-script-scale, 1));
+  line-height: 1.1;
+}
+
+/* Lưới ghép */
+.fx-bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: 5.5rem;
+  grid-auto-flow: dense;
+  gap: 6px;
+  padding: 0.5rem 1rem;
+}
+.fx-bentoCell {
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  border-radius: 0.6rem;
+  background: var(--inv-line);
+  clip-path: inset(100% 0 0 0 round 0.6rem);
+  transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.fx-bentoCell .fx-photo {
+  transform: scale(1.25);
+  transition: transform 1.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: inherit;
+}
+.fx-revealOn .fx-bentoCell {
+  clip-path: inset(0 0 0 0 round 0.6rem);
+}
+.fx-revealOn .fx-bentoCell .fx-photo {
+  transform: none;
+}
+
+/* Sổ tay */
+.fx-scrap {
+  position: relative;
+  height: 27rem;
+  margin: 0.5rem 1rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 3px, rgba(0, 0, 0, 0.04) 3px 4px),
+    linear-gradient(160deg, #cfae80, #b88f5c);
+}
+.fx-scrapPhoto {
+  position: absolute;
+  width: 46%;
+  padding: 6px 6px 1.4rem;
+  border: 0;
+  background: #fffdf8;
+  box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  transform: translateY(-140%) rotate(calc(var(--r) * 3));
+  transition:
+    transform 0.8s cubic-bezier(0.2, 1.3, 0.4, 1),
+    opacity 0.4s ease;
+}
+.fx-scrapPhoto::before {
+  content: "";
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 44px;
+  height: 18px;
+  margin-left: -22px;
+  background: rgba(245, 231, 166, 0.8);
+  transform: rotate(-4deg);
+}
+.fx-revealOn .fx-scrapPhoto {
+  opacity: 1;
+  transform: rotate(var(--r));
+}
+.fx-scrapMore {
+  position: absolute;
+  inset: 6px 6px 1.4rem;
+  display: grid;
+  place-items: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+}
+
+/* Cuộn phim */
+.fx-reel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem 0;
+  background: #120c0f;
+}
+.fx-reelRow {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 0;
+  background:
+    radial-gradient(circle, #120c0f 3px, transparent 3.5px) 0 2px / 16px 10px repeat-x,
+    radial-gradient(circle, #120c0f 3px, transparent 3.5px) 0 calc(100% - 2px) / 16px 10px repeat-x,
+    #1c1c1c;
+}
+.fx-reelTrack {
+  display: flex;
+  gap: 6px;
+  width: max-content;
+  animation: fx-reel 30s linear infinite;
+}
+.fx-reelRow:nth-child(2) .fx-reelTrack {
+  animation-direction: reverse;
+  animation-duration: 36s;
+}
+.fx-reelPaused .fx-reelTrack {
+  animation-play-state: paused;
+}
+.fx-reelFrame {
+  flex: none;
+  width: 7.5rem;
+  height: 9.5rem;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: #000;
+  filter: sepia(0.15) contrast(1.05);
+}
+@keyframes fx-reel {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Lật sách */
+.fx-book {
+  position: relative;
+  height: 27rem;
+  margin: 0.5rem 1rem;
+  border-radius: 1rem;
+  perspective: 1400px;
+  background: radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--inv-accent) 40%, #2e140c), #2a120b);
+}
+.fx-book::before {
+  content: "";
+  position: absolute;
+  left: 1.6rem;
+  top: 1rem;
+  bottom: 1rem;
+  z-index: 50;
+  width: 8px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.fx-bookPages {
+  position: absolute;
+  inset: 1.3rem 1.4rem 1.3rem 2.2rem;
+  cursor: pointer;
+}
+.fx-bookLeaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform 1s cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+.fx-bookFlip {
+  transform: rotateY(-178deg);
+}
+.fx-bookFront,
+.fx-bookBack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 2px 8px 8px 2px;
+  backface-visibility: hidden;
+  background: #fbf6ec;
+  box-shadow:
+    inset 18px 0 22px -16px rgba(0, 0, 0, 0.45),
+    0 8px 20px rgba(0, 0, 0, 0.4);
+}
+.fx-bookFront {
+  padding: 10px;
+}
+.fx-bookBack {
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  color: #6b3a2a;
+  font-family: var(--font-script);
+  font-size: calc(1.8rem * var(--fx-script-scale, 1));
+}
+
+/* ---------- Chữ viết tay: ký tên và mực chảy (typography.tsx, signature.tsx) ---------- */
+.fx-sign {
+  display: block;
+  position: relative;
+  margin-inline: auto;
+}
+.fx-sign svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  -webkit-mask: linear-gradient(90deg, #000 42%, transparent 58%) 0 0 / 250% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 42%, transparent 58%) 0 0 / 250% 100% no-repeat;
+  animation: fx-signWipe 2.6s cubic-bezier(0.45, 0.1, 0.4, 1) var(--fx-delay, 0s) both;
+}
+.fx-sign text {
+  font-family: var(--font-script);
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 0;
+  stroke-dasharray: 1400;
+  animation:
+    fx-signDraw 2.8s ease var(--fx-delay, 0s) both,
+    fx-signFill 0.9s ease calc(var(--fx-delay, 0s) + 2.1s) both;
+}
+.fx-signNib {
+  position: absolute;
+  top: 55%;
+  left: 98%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(#fff, #ffd36e 45%, transparent 70%);
+  box-shadow: 0 0 14px 6px rgba(255, 207, 90, 0.5);
+  opacity: 0;
+  pointer-events: none;
+  animation: fx-signNib 2.6s cubic-bezier(0.45, 0.1, 0.4, 1) var(--fx-delay, 0s) both;
+}
+@keyframes fx-signWipe {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+@keyframes fx-signDraw {
+  from {
+    stroke-dashoffset: 1400;
+    stroke-width: 0.8;
+    fill-opacity: 0;
+  }
+  to {
+    stroke-dashoffset: 0;
+    stroke-width: 0.8;
+    fill-opacity: 0;
+  }
+}
+@keyframes fx-signFill {
+  from {
+    fill-opacity: 0;
+    stroke-width: 0.8;
+  }
+  to {
+    fill-opacity: 1;
+    stroke-width: 0;
+  }
+}
+@keyframes fx-signNib {
+  0% {
+    left: 2%;
+    opacity: 0;
+  }
+  8%,
+  90% {
+    opacity: 1;
+  }
+  100% {
+    left: 98%;
+    opacity: 0;
+  }
+}
+.fx-ink {
+  display: inline-block;
+  padding-inline: 0.14em;
+  margin-inline: -0.14em;
+  -webkit-mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 230% 100% no-repeat;
+  mask: linear-gradient(90deg, #000 45%, transparent 55%) 0 0 / 230% 100% no-repeat;
+  animation: fx-inkWipe var(--t) linear var(--d) both;
+}
+@keyframes fx-inkWipe {
+  from {
+    -webkit-mask-position: 100% 0;
+    mask-position: 100% 0;
+  }
+  to {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+  }
+}
+/* Chữ viết tay theo cặp font: phóng to font mảnh cho dễ đọc. */
+.fx-script {
+  font-family: var(--font-script);
+  font-size: calc(1.35em * var(--fx-script-scale, 1));
+  line-height: 1.35;
+}
+.fx-headingTyped {
+  font-family: var(--font-heading);
+  font-weight: var(--fx-heading-weight, 600);
+}
+/* Chưa mở thiệp hoặc khối chưa hiện: giữ hiệu ứng chữ ở trạng thái đầu và chờ. */
+[data-fx-phase="closed"] [data-fx-body] .fx-ink,
+.fx-reveal:not(.fx-revealOn) .fx-ink,
+[data-fx-phase="closed"] [data-fx-body] .fx-sign svg,
+[data-fx-phase="closed"] [data-fx-body] .fx-sign text,
+[data-fx-phase="closed"] [data-fx-body] .fx-signNib,
+.fx-reveal:not(.fx-revealOn) .fx-sign svg,
+.fx-reveal:not(.fx-revealOn) .fx-sign text,
+.fx-reveal:not(.fx-revealOn) .fx-signNib {
+  animation-play-state: paused;
+}

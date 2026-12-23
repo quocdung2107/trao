@@ -34,6 +34,14 @@ export const noticePlaceSchema = z.object({
 });
 export type NoticePlace = z.infer<typeof noticePlaceSchema>;
 
+const part = z.string().trim().regex(/^[a-z0-9-]{0,40}$/).catch("").default("");
+/**
+ * Tùy chỉnh mẫu lễ hội của chủ thiệp: đổi từng phần của mẫu đã chọn (xem templates/festive/customize.ts).
+ * Chuỗi rỗng = dùng phần của mẫu. Giá trị lạ được bỏ qua khi hiển thị, nên không làm hỏng thiệp.
+ */
+export const styleSchema = z.object({ palette: part, type: part, cover: part, album: part, text: part, particles: part });
+export type InvitationStyle = z.infer<typeof styleSchema>;
+
 /** Nội dung thiệp dùng chung cho mọi mẫu; mẫu chỉ khác cách trình bày. */
 export const invitationContentSchema = z.object({
   heading: z.string().trim().max(80).default("Trân trọng kính mời"),
@@ -60,6 +68,8 @@ export const invitationContentSchema = z.object({
   giftMessage: z.string().trim().max(300).default(""),
   /** Chỉ dùng ở thiệp báo tin (không có tiệc). */
   noticePlace: noticePlaceSchema.prefault({}),
+  /** Tùy chỉnh mẫu (chỉ mẫu lễ hội dùng). */
+  style: styleSchema.prefault({}).catch(() => styleSchema.parse({})),
 });
 
 export type InvitationContent = z.infer<typeof invitationContentSchema>;

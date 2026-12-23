@@ -1,3 +1,6 @@
+import type { TypeKey } from "./type-pairings";
+import { RECIPE_PRESETS, type RecipeKey } from "./recipes";
+
 /**
  * Preset của engine thiệp lễ hội: chỉ là dữ liệu. Thêm preset mới = thêm một mục ở đây
  * (và nếu cần một kiểu bìa/album/hạt mới thì thêm vào union tương ứng trong engine).
@@ -17,6 +20,12 @@ export type ParticleKind =
   | "leaves"
   /** Đốm sáng ấm bay lên như đèn lồng (Trung thu). */
   | "embers"
+  /** Cánh hồng đỏ và hồng phấn (Valentine, 8/3, cưới lãng mạn). */
+  | "rose"
+  /** Kim tuyến vàng lấp lánh kèm bụi vàng bay lên (gala, năm mới, cưới sang trọng). */
+  | "gold"
+  /** Cánh hoa nhiều màu pastel (thôi nôi, Phục sinh). */
+  | "pastel"
   | "none";
 /**
  * envelope3d: phong bì mở nắp 3D, thiệp trồi lên rồi phóng to.
@@ -27,7 +36,24 @@ export type CoverKind = "envelope" | "envelope3d" | "star" | "deco" | "nordic" |
  * Họa tiết của chủ đề: quyết định biểu tượng ở bìa, đầu thiệp, con dấu phong bì và lời chào cuối.
  * "christmas" giữ nguyên cách vẽ cũ của các mẫu Noel (cây thông, ngôi sao, quạt Art Deco…).
  */
-export type Motif = "christmas" | "rings" | "hy" | "balloon" | "moon" | "house" | "leaf" | "blossom" | "lantern";
+export type Motif =
+  | "christmas"
+  | "rings"
+  | "hy"
+  | "balloon"
+  | "moon"
+  | "house"
+  | "leaf"
+  | "blossom"
+  | "lantern"
+  /** Pháo hoa (năm mới). */
+  | "firework"
+  /** Hai trái tim (Valentine). */
+  | "heart"
+  /** Đóa hồng (8/3, 20/10). */
+  | "rose"
+  /** Chim bồ câu và cành ô liu (Phục sinh). */
+  | "dove";
 /** Nhóm chủ đề để xếp mẫu trong trình chọn và trang /mau. */
 export type PresetGroup = "wedding" | "first_birthday" | "housewarming" | "christmas" | "festival";
 
@@ -38,7 +64,16 @@ export const PRESET_GROUPS: Record<PresetGroup, string> = {
   christmas: "Giáng sinh",
   festival: "Lễ hội",
 };
-export type AlbumKind = "polaroid" | "arch" | "film" | "plain";
+/**
+ * Kiểu album. polaroid/arch/film/plain: băng ngang vuốt với 4 kiểu khung (album.tsx).
+ * Các kiểu còn lại: album-styles.tsx.
+ */
+export type AlbumKind = "stack" | "flow" | "story" | "bento" | "scrap" | "reel" | "book" | "polaroid" | "arch" | "film" | "plain";
+/**
+ * Hiệu ứng chữ. letters: tiêu đề hiện từng ký tự. ink: như letters, thêm lời nhắn viết tay "mực chảy".
+ * sign: tiêu đề và lời chào cuối "ký tên" bằng chữ viết tay, lời nhắn "mực chảy".
+ */
+export type TextFx = "letters" | "ink" | "sign";
 /** Lớp trang trí quanh thiệp (cành thông, nơ, đèn, quả châu…). */
 export type DecorKind = "vintage" | "none";
 
@@ -63,6 +98,10 @@ export type FestivePreset = {
     buttonFg: string;
   };
   headingFont: "serif" | "display" | "sans";
+  /** Cặp font (fonts.ts). Có cặp font thì bỏ qua headingFont và luôn có chữ viết tay. */
+  type?: TypeKey;
+  /** Hiệu ứng chữ; mặc định "letters". */
+  text?: TextFx;
   /** Dùng chữ viết tay cho lời nhắn cá nhân (lời mời, lời chúc, hộp quà). */
   script?: boolean;
   decor?: DecorKind;
@@ -87,7 +126,8 @@ export type FestivePreset = {
   envelope?: { paper: string; dark: string; card: string; ink: string; seal: string; sealInk: string };
 };
 
-export const FESTIVE_PRESETS = {
+/** 14 mẫu viết tay đầu tiên: giữ nguyên khóa vì thiệp của khách đang dùng. */
+const LEGACY = {
   "noel-lo-suoi": {
     name: "Noel · Lò sưởi",
     description: "Đỏ gạch, kem và gỗ, phong bì sáp niêm, tuyết rơi. Hợp tiệc gia đình, họ hàng.",
@@ -489,8 +529,14 @@ export const FESTIVE_PRESETS = {
   },
 } satisfies Record<string, FestivePreset>;
 
-export type FestiveKey = keyof typeof FESTIVE_PRESETS;
+export type LegacyKey = keyof typeof LEGACY;
+export const LEGACY_PRESETS: Record<LegacyKey, FestivePreset> = LEGACY;
+
+/** Mọi mẫu lễ hội: 14 mẫu đầu + các mẫu ghép từ phần chung (recipes.ts), xếp theo chủ đề. */
+export const FESTIVE_PRESETS: Record<FestiveKey, FestivePreset> = { ...LEGACY, ...RECIPE_PRESETS };
+
+export type FestiveKey = LegacyKey | RecipeKey;
 
 export function isFestiveKey(k: string): k is FestiveKey {
-  return k in FESTIVE_PRESETS;
+  return Object.hasOwn(FESTIVE_PRESETS, k);
 }
